@@ -2,3 +2,5 @@ hit_*.wav
 **/build/
 **/coverage/
 *:Zone.Identifier
+__pycache__/
+*.pyc
