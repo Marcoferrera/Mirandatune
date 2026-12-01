@@ -1,3 +1,4 @@
 hit_*.wav
-hit_*.wav
-hit_*.wav
+**/build/
+**/coverage/
+*:Zone.Identifier

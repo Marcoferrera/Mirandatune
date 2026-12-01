@@ -28,10 +28,23 @@ typedef ProcessStringDart = double Function(
     int length,
     int sampleRate);
 
+typedef ProcessStringConfidenceC = Double Function(
+    Pointer<Double> buffer,
+    Int32 length,
+    Int32 sampleRate,
+    Pointer<Double> confidence);
+
+typedef ProcessStringConfidenceDart = double Function(
+    Pointer<Double> buffer,
+    int length,
+    int sampleRate,
+    Pointer<Double> confidence);
+
 class NativeDsp {
   late final DynamicLibrary _lib;
   late final ProcessAudioDart _processAudio;
   late final ProcessStringDart _processString;
+  late final ProcessStringConfidenceDart _processStringWithConfidence;
 
   NativeDsp() {
     if (Platform.isAndroid) {
@@ -45,6 +58,10 @@ class NativeDsp {
         .asFunction();
     _processString = _lib
         .lookup<NativeFunction<ProcessStringC>>('processStringBuffer')
+        .asFunction();
+    _processStringWithConfidence = _lib
+        .lookup<NativeFunction<ProcessStringConfidenceC>>(
+          'processStringBufferWithConfidence')
         .asFunction();
   }
 
@@ -75,6 +92,23 @@ class NativeDsp {
       }
       return _processString(bufferPtr, audio.length, sampleRate);
     } finally {
+      calloc.free(bufferPtr);
+    }
+  }
+
+  ({double frequency, double confidence}) processarStringComConfianca(
+      List<double> audio, int sampleRate) {
+    final bufferPtr = calloc<Double>(audio.length);
+    final confidencePtr = calloc<Double>();
+    try {
+      for (int i = 0; i < audio.length; i++) {
+        bufferPtr[i] = audio[i];
+      }
+      final frequency = _processStringWithConfidence(
+          bufferPtr, audio.length, sampleRate, confidencePtr);
+      return (frequency: frequency, confidence: confidencePtr.value);
+    } finally {
+      calloc.free(confidencePtr);
       calloc.free(bufferPtr);
     }
   }

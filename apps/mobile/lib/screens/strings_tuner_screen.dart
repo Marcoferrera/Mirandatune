@@ -22,11 +22,11 @@ Map<String, dynamic> _isolateDetectPitch(Map<String, dynamic> params) {
   final List<double> buffer = params['buffer'];
   final int sampleRate = params['sampleRate'];
   final dsp = NativeDsp();
-  final double freq = dsp.processarString(buffer, sampleRate);
+  final result = dsp.processarStringComConfianca(buffer, sampleRate);
   return {
-    'isSilent': freq <= 0.0,
-    'frequency': freq,
-    'confidence': freq > 0.0 ? 1.0 : 0.0,
+    'isSilent': result.frequency <= 0.0,
+    'frequency': result.frequency,
+    'confidence': result.confidence,
   };
 }
 
